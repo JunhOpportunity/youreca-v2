@@ -11,6 +11,14 @@ type CreateExperienceRequest = Omit<
 type UpdateExperienceRequest = Partial<CreateExperienceRequest>;
 
 export const experienceHandlers = [
+  http.get("/user/:userId/experiences", ({ params }) => {
+    const experiences = mockState.experiences.filter(
+      (experience) => experience.userId === params.userId
+    );
+
+    return HttpResponse.json(experiences);
+  }),
+
   // 1. 내 경력 목록 조회
   http.get("/me/experiences", () => {
     const myExperiences = mockState.experiences.filter(
