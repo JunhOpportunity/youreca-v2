@@ -1,4 +1,5 @@
 import { Search } from "../types/Search";
+import type { Experience } from "../types/Experience";
 import { User } from "../types/User";
 
 export async function getUser(userId : string): Promise<User> {
@@ -6,6 +7,16 @@ export async function getUser(userId : string): Promise<User> {
 
   if (!res.ok) {
     throw new Error("사용자 정보를 불러오지 못했습니다.");
+  }
+
+  return res.json();
+}
+
+export async function getUserExperiences(userId: string): Promise<Experience[]> {
+  const res = await fetch(`/user/${encodeURIComponent(userId)}/experiences`);
+
+  if (!res.ok) {
+    throw new Error("경력을 불러오지 못했습니다.");
   }
 
   return res.json();

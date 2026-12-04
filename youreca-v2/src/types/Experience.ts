@@ -3,7 +3,6 @@ export interface Experience {
   userId: string;
   companyName: string;
   jobTitle: string;
-  statDate: string | Date;
-  endDate: string | Date;
-  createdAt: string;
+  startDate: string | Date;
+  endDate: string | Date | null;
 }

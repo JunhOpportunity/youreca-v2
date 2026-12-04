@@ -1,13 +1,20 @@
 "use client";
 
 import { useUser } from "@/src/hooks/useUser";
+import { useUserExperiences } from "@/src/hooks/useUserExperiences";
 
 type Props = {
   userId: string;
 };
 
+function formatExperienceMonth(date: string | Date) {
+  const value = typeof date === "string" ? date : date.toISOString();
+  return value.slice(0, 7).replace("-", ".");
+}
+
 export default function UserInfo({ userId }: Props) {
   const { data, isPending, isError } = useUser(userId);
+  const experiences = useUserExperiences(userId);
 
   if (isPending) {
     return (
@@ -49,8 +56,6 @@ export default function UserInfo({ userId }: Props) {
           )}
         </div>
         <div className="min-w-0">
-          
-
           <h1 className="mt-1 break-words text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
             {data.nickname}
           </h1>
@@ -61,6 +66,34 @@ export default function UserInfo({ userId }: Props) {
             </p>
           )}
         </div>
+      </div>
+      <div className="mt-6 border-t border-zinc-100 pt-5">
+        <h2 className="text-sm font-semibold text-zinc-950">경력</h2>
+        {experiences.isPending && (
+          <p className="mt-2 text-sm text-zinc-500">경력을 불러오는 중입니다.</p>
+        )}
+        {experiences.isError && !experiences.data && (
+          <p className="mt-2 text-sm text-zinc-500">경력을 불러오지 못했습니다.</p>
+        )}
+        {experiences.data?.length === 0 && (
+          <p className="mt-2 text-sm text-zinc-500">등록된 경력이 없습니다.</p>
+        )}
+        {!!experiences.data?.length && (
+          <ul className="mt-3 space-y-3">
+            {experiences.data.map((experience) => (
+              <li key={experience.id} className="break-words text-sm">
+                <p className="font-medium text-zinc-900">{experience.companyName}</p>
+                <p className="text-zinc-600">{experience.jobTitle}</p>
+                <p className="text-xs text-zinc-500">
+                  {formatExperienceMonth(experience.startDate)} ~{" "}
+                  {experience.endDate
+                    ? formatExperienceMonth(experience.endDate)
+                    : "재직 중"}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   );
