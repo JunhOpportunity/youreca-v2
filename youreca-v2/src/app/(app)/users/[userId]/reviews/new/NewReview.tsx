@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useCreateReview } from "@/src/hooks/useReviews";
+import type { CreateReviewRequest } from "@/src/types/Review";
 import Keywords from "./Keywords";
 import { Visibility } from "./Visibility";
 
 type Props = {
   userId: string;
 };
-
-type VisibilityType = "public" | "organization" | "anonymous";
 
 const relationshipOptions = [
   "직장 동료",
@@ -24,13 +24,17 @@ const relationshipOptions = [
 export default function NewReview({ userId }: Props) {
   const router = useRouter();
   const isLeavingRef = useRef(false);
+  const submission = useCreateReview(userId);
+  const isSubmitting = submission.isPending || submission.isSuccess;
 
   const [relationship, setRelationship] = useState("");
-  const [visibility, setVisibility] = useState<VisibilityType>("public");
+  const [visibility, setVisibility] = useState<CreateReviewRequest["visibility"]>("public");
   const [content, setContent] = useState("");
   const [selectedKeywords, setSelectedKeywords] = useState<string[]>([]);
-  const [error, setError] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [validationError, setValidationError] = useState("");
+  const error = validationError || (submission.isError
+    ? "평판 등록에 실패했습니다. 다시 시도해주세요."
+    : "");
 
   const isDirty =
     relationship !== "" ||
@@ -71,46 +75,37 @@ export default function NewReview({ userId }: Props) {
     router.back();
   };
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError("");
+    if (isSubmitting) return;
+    setValidationError("");
 
     if (!relationship) {
-      setError("작성자와의 관계를 선택해주세요.");
+      setValidationError("작성자와의 관계를 선택해주세요.");
       return;
     }
 
     if (!content.trim()) {
-      setError("평판 내용을 입력해주세요.");
+      setValidationError("평판 내용을 입력해주세요.");
       return;
     }
 
     if (selectedKeywords.length === 0) {
-      setError("평판 키워드를 하나 이상 선택해주세요.");
+      setValidationError("평판 키워드를 하나 이상 선택해주세요.");
       return;
     }
 
-    const payload = {
-      targetUserId: userId,
+    submission.mutate({
       relationship,
       visibility,
       content: content.trim(),
       keywords: selectedKeywords,
-    };
-
-    setIsSubmitting(true);
-
-    try {
-      // TODO: 실제 평판 등록 API 또는 TanStack Query mutation 연결
-      console.log("평판 등록 요청:", payload);
-
-      // 실제 API 연결 후 성공 응답을 받으면 상세 페이지로 이동합니다.
-      // router.push(`/users/${userId}`);
-    } catch {
-      setError("평판 등록에 실패했습니다. 다시 시도해주세요.");
-    } finally {
-      setIsSubmitting(false);
-    }
+    }, {
+      onSuccess: () => {
+        isLeavingRef.current = true;
+        router.replace(`/users/${encodeURIComponent(userId)}`);
+      },
+    });
   };
 
   return (
@@ -120,7 +115,8 @@ export default function NewReview({ userId }: Props) {
           <button
             type="button"
             onClick={handleLeave}
-            className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-zinc-500 transition hover:text-zinc-950"
+            disabled={isSubmitting}
+            className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-zinc-500 transition hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <span aria-hidden="true">←</span>
             이전 페이지
@@ -140,7 +136,8 @@ export default function NewReview({ userId }: Props) {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          <section className="space-y-6 rounded-3xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-8">
+          <fieldset disabled={isSubmitting} className="min-w-0 space-y-6 rounded-3xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-8">
+            <legend className="sr-only">평판 내용</legend>
             <div>
               <label
                 htmlFor="relationship"
@@ -218,7 +215,7 @@ export default function NewReview({ userId }: Props) {
                 setSelectedKeywords={setSelectedKeywords}
               />
             </div>
-          </section>
+          </fieldset>
 
           {error && (
             <p

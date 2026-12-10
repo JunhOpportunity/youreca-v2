@@ -1,5 +1,12 @@
 export type ReviewVisibility = "company" | "public" | "private";
 
+export type CreateReviewRequest = {
+  relationship: string;
+  visibility: "public" | "organization" | "anonymous";
+  content: string;
+  keywords: string[];
+};
+
 export interface Review {
   id: string;
 

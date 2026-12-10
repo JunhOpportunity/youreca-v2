@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { User } from "../types/User";
 import { getUsers } from "../api/user";
 import { Search } from "../types/Search";
 
-export function useUsers(keyword : string) {
+export function useUsers(keyword: string) {
   return useQuery<Search[]>({
-    queryKey: ["user", keyword],
+    queryKey: ["users", "search", keyword],
     queryFn: () => getUsers(keyword),
+    enabled: Boolean(keyword),
     staleTime: 1000 * 60,
   });
 }

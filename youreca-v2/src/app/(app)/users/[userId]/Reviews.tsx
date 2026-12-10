@@ -5,9 +5,13 @@ import { useReviews } from "@/src/hooks/useReviews";
 
 type Props = {
   targetUserId: string;
+  emptyDescription?: string | null;
 };
 
-export default function Reviews({ targetUserId }: Props) {
+export default function Reviews({
+  targetUserId,
+  emptyDescription = "이 사람과 함께한 경험이 쌓이면 이곳에서 평판을 확인할 수 있습니다.",
+}: Props) {
   const { data, isPending, isError } = useReviews(targetUserId);
 
   if (isPending) {
@@ -50,9 +54,9 @@ export default function Reviews({ targetUserId }: Props) {
         <h3 className="mt-4 text-base font-semibold text-zinc-950">
           아직 등록된 평판이 없습니다.
         </h3>
-        <p className="mt-2 text-sm leading-6 text-zinc-500">
-          이 사람과 함께한 경험이 쌓이면 이곳에서 평판을 확인할 수 있습니다.
-        </p>
+        {emptyDescription && (
+          <p className="mt-2 text-sm leading-6 text-zinc-500">{emptyDescription}</p>
+        )}
       </div>
     );
   }

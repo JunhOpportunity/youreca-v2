@@ -1,4 +1,6 @@
-type VisibilityType = "public" | "organization" | "anonymous";
+import type { CreateReviewRequest } from "@/src/types/Review";
+
+type VisibilityType = CreateReviewRequest["visibility"];
 
 interface VisibilityProps {
   visibility: VisibilityType;

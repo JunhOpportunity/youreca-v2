@@ -13,7 +13,11 @@ export default async function User({
     <main className="min-h-screen bg-zinc-50">
       <div className="mx-auto max-w-6xl px-6 py-10 sm:py-14">
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <section className="min-w-0">
+          <aside className="min-w-0 lg:sticky lg:top-8 lg:col-start-2 lg:row-start-1">
+            <UserInfo userId={userId} />
+            <WriteReviewButton userId={userId} />
+          </aside>
+          <section className="min-w-0 lg:col-start-1 lg:row-start-1">
             <div className="mb-6">
               <p className="text-xs font-semibold tracking-widest text-blue-600">
                 REVIEWS
@@ -27,11 +31,6 @@ export default async function User({
             </div>
             <Reviews targetUserId={userId} />
           </section>
-          {/* 오른쪽: 프로필 */}
-          <aside className="min-w-0 lg:sticky lg:top-8">
-            <UserInfo userId={userId} />
-            <WriteReviewButton userId={userId} />
-          </aside>
         </div>
       </div>
     </main>
