@@ -1,12 +1,13 @@
 import { http, HttpResponse } from "msw";
-import { users } from "../data/users";
+import { mockState } from "../mockState";
 
 export const userHandlers = [
   http.get("/users/me", () => {
-    return HttpResponse.json(users[0]);
+    const user = mockState.users.find((item) => item.id === mockState.currentUserId);
+    return user ? HttpResponse.json(user) : new HttpResponse(null, { status: 404 });
   }),
   http.get("/user/:userId", ({ params }) => {
-    const user = users.find((item) => item.id === params.userId);
+    const user = mockState.users.find((item) => item.id === params.userId);
 
     if (!user) {
       return HttpResponse.json(
