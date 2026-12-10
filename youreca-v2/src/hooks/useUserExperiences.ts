@@ -5,5 +5,6 @@ export function useUserExperiences(userId: string) {
   return useQuery({
     queryKey: ["user", userId, "experiences"],
     queryFn: () => getUserExperiences(userId),
+    staleTime: 1000 * 60,
   });
 }
