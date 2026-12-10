@@ -1,6 +1,7 @@
 import { http, HttpResponse } from "msw";
 import type { UpdateMyProfileRequest, User } from "@/src/types/User";
 import { mockState } from "../mockState";
+import { logMockRequest } from "../requestCounter";
 
 function getMyProfile() {
   return mockState.users.find((user) => user.id === mockState.currentUserId);
@@ -18,10 +19,12 @@ function profileNotFound() {
 
 export const profileHandlers = [
   http.get("/me/profile", () => {
+    logMockRequest("GET /me/profile");
     const profile = getMyProfile();
     return profile ? HttpResponse.json(profile) : profileNotFound();
   }),
   http.patch("/me/profile", async ({ request }) => {
+    logMockRequest("PATCH /me/profile");
     const { nickname, company, jobTitle, position, introduction } =
       (await request.json()) as UpdateMyProfileRequest;
     const profile = getMyProfile();
@@ -32,6 +35,7 @@ export const profileHandlers = [
     return HttpResponse.json(updatedProfile);
   }),
   http.post("/me/profile/image", async ({ request }) => {
+    logMockRequest("POST /me/profile/image");
     const formData = await request.formData();
     const file = formData.get("file");
 
@@ -52,6 +56,7 @@ export const profileHandlers = [
   }),
 
   http.delete("/me/profile/image", () => {
+    logMockRequest("DELETE /me/profile/image");
     const profile = getMyProfile();
     if (!profile) return profileNotFound();
 

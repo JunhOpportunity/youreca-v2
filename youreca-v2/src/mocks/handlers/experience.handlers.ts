@@ -2,6 +2,7 @@
 import { http, HttpResponse } from "msw";
 import { Experience } from "../../types/Experience";
 import { mockState } from "../mockState";
+import { logMockRequest } from "../requestCounter";
 
 type CreateExperienceRequest = Omit<
   Experience,
@@ -12,6 +13,7 @@ type UpdateExperienceRequest = Partial<CreateExperienceRequest>;
 
 export const experienceHandlers = [
   http.get("/user/:userId/experiences", ({ params }) => {
+    logMockRequest("GET /user/:userId/experiences");
     const experiences = mockState.experiences.filter(
       (experience) => experience.userId === params.userId
     );
@@ -21,6 +23,7 @@ export const experienceHandlers = [
 
   // 1. 내 경력 목록 조회
   http.get("/me/experiences", () => {
+    logMockRequest("GET /me/experiences");
     const myExperiences = mockState.experiences.filter(
       (experience) =>
         experience.userId === mockState.currentUserId
@@ -31,6 +34,7 @@ export const experienceHandlers = [
 
   // 2. 경력 추가
   http.post("/me/experiences", async ({ request }) => {
+    logMockRequest("POST /me/experiences");
     const body =
       (await request.json()) as CreateExperienceRequest;
 
@@ -50,6 +54,7 @@ export const experienceHandlers = [
 
   // 3. 경력 수정
   http.patch("/me/experiences/:id", async ({ params, request }) => {
+    logMockRequest("PATCH /me/experiences/:id");
     const id = String(params.id);
 
     const body =
@@ -88,6 +93,7 @@ export const experienceHandlers = [
 
   // 4. 경력 삭제
   http.delete("/me/experiences/:id", ({ params }) => {
+    logMockRequest("DELETE /me/experiences/:id");
     const id = String(params.id);
 
     const exists = mockState.experiences.some(

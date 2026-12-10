@@ -1,5 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { users } from "../data/users";
+import { logMockRequest } from "../requestCounter";
 
 type LoginRequest = {
   email: string;
@@ -8,6 +9,7 @@ type LoginRequest = {
 
 export const authHandlers = [
   http.post("/auth/login", async ({ request }) => {
+    logMockRequest("POST /auth/login");
     const body = (await request.json()) as LoginRequest;
 
     if (
@@ -26,12 +28,14 @@ export const authHandlers = [
   }),
 
   http.post("/auth/signup", async ({ request }) => {
+    logMockRequest("POST /auth/signup");
     const body = await request.json();
 
     return HttpResponse.json(users[0], { status: 201 });
   }),
 
   http.post("/auth/logout", () => {
+    logMockRequest("POST /auth/logout");
     return new HttpResponse(null, { status: 204 });
   }),
 ];
